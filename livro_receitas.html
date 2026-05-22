@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Livro de Receitas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            grid-column: 1 / -1;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1em;
+        }
+
+        .form-section {
+            margin-bottom: 25px;
+        }
+
+        .form-section h2 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-add {
+            background-color: #667eea;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-add:hover {
+            background-color: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-remove {
+            background-color: #ff6b6b;
+            color: white;
+            padding: 8px 12px;
+            font-size: 0.9em;
+        }
+
+        .btn-remove:hover {
+            background-color: #ee5a52;
+        }
+
+        .btn-save {
+            background-color: #51cf66;
+            color: white;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            width: 100%;
+        }
+
+        .btn-save:hover {
+            background-color: #40c057;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(81, 207, 102, 0.4);
+        }
+
+        .btn-export {
+            background-color: #ff922b;
+            color: white;
+            padding: 10px 20px;
+        }
+
+        .btn-export:hover {
+            background-color: #f59f00;
+        }
+
+        .item-list {
+            list-style: none;
+        }
+
+        .item-list li {
+            background: #f8f9fa;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .item-list li span {
+            flex: 1;
+        }
+
+        .preview-section {
+            position: sticky;
+            top: 20px;
+        }
+
+        .recipe-preview {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            border-left: 5px solid #667eea;
+        }
+
+        .recipe-preview h1 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 15px;
+        }
+
+        .recipe-preview h2 {
+            color: #667eea;
+            font-size: 1.3em;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .recipe-preview ol,
+        .recipe-preview ul {
+            margin-left: 20px;
+        }
+
+        .recipe-preview li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .empty-state {
+            color: #999;
+            font-style: italic;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border-left: 4px solid #51cf66;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-10px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .emoji {
+            font-size: 1.2em;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📖 Livro de Receitas</h1>
+            <p>Crie e organize suas receitas favoritas</p>
+        </div>
+
+        <div class="card">
+            <div class="form-section">
+                <h2>👨‍🍳 Nome da Receita</h2>
+                <div class="form-group">
+                    <input 
+                        type="text" 
+                        id="nomeReceita" 
+                        placeholder="Ex: Bolo de Laranja"
+                        autocomplete="off"
+                    >
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>🥘 Ingredientes</h2>
+                <div class="form-group">
+                    <label for="descricaoIngrediente">Descrição:</label>
+                    <input 
+                        type="text" 
+                        id="descricaoIngrediente" 
+                        placeholder="Ex: Farinha de trigo"
+                        autocomplete="off"
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="quantidadeIngrediente">Quantidade:</label>
+                    <input 
+                        type="text" 
+                        id="quantidadeIngrediente" 
+                        placeholder="Ex: 2 xícaras"
+                        autocomplete="off"
+                    >
+                </div>
+                <button class="btn-add" onclick="adicionarIngrediente()">
+                    <span class="emoji">➕</span>Adicionar Ingrediente
+                </button>
+                <ul class="item-list" id="listaIngredientes"></ul>
+            </div>
+
+            <div class="form-section">
+                <h2>📝 Instruções</h2>
+                <div class="form-group">
+                    <label for="instrucao">Passo:</label>
+                    <textarea 
+                        id="instrucao" 
+                        placeholder="Ex: Pré-aqueça o forno a 180°C"
+                    ></textarea>
+                </div>
+                <button class="btn-add" onclick="adicionarInstrucao()">
+                    <span class="emoji">➕</span>Adicionar Passo
+                </button>
+                <ol class="item-list" id="listaInstrucoes"></ol>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-export" onclick="exportarTXT()">
+                    <span class="emoji">📥</span>Exportar TXT
+                </button>
+                <button class="btn-save" onclick="guardarReceita()">
+                    <span class="emoji">💾</span>Salvar Receita
+                </button>
+            </div>
+
+            <div class="success-message" id="successMessage">
+                <span class="emoji">🎉</span>Que felicidade! A receita foi salva com sucesso!
+            </div>
+        </div>
+
+        <div class="card preview-section">
+            <div class="recipe-preview">
+                <div id="previewContent">
+                    <div class="empty-state">
+                        <span class="emoji">✨</span>
+                        <p>Preencha os campos para ver a preview da receita aqui</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Arrays para armazenar os dados
+        let ingredientes = [];
+        let instrucoes = [];
+
+        // Função para adicionar ingrediente
+        function adicionarIngrediente() {
+            const descricao = document.getElementById('descricaoIngrediente').value.trim();
+            const quantidade = document.getElementById('quantidadeIngrediente').value.trim();
+
+            if (!descricao || !quantidade) {
+                alert('Por favor, preencha descrição e quantidade do ingrediente!');
+                return;
+            }
+
+            ingredientes.push({ descricao, quantidade });
+            
+            document.getElementById('descricaoIngrediente').value = '';
+            document.getElementById('quantidadeIngrediente').value = '';
+            document.getElementById('descricaoIngrediente').focus();
+
+            atualizarListas();
+            atualizarPreview();
+        }
+
+        // Função para adicionar instrução
+        function adicionarInstrucao() {
+            const instrucao = document.getElementById('instrucao').value.trim();
+
+            if (!instrucao) {
+                alert('Por favor, preencha a instrução!');
+                return;
+            }
+
+            instrucoes.push(instrucao);
+            document.getElementById('instrucao').value = '';
+            document.getElementById('instrucao').focus();
+
+            atualizarListas();
+            atualizarPreview();
+        }
+
+        // Função para remover ingrediente
+        function removerIngrediente(index) {
+            ingredientes.splice(index, 1);
+            atualizarListas();
+            atualizarPreview();
+        }
+
+        // Função para remover instrução
+        function removerInstrucao(index) {
+            instrucoes.splice(index, 1);
+            atualizarListas();
+            atualizarPreview();
+        }
+
+        // Função para atualizar as listas na interface
+        function atualizarListas() {
+            // Atualizar lista de ingredientes
+            const listaIng = document.getElementById('listaIngredientes');
+            listaIng.innerHTML = '';
+            
+            if (ingredientes.length === 0) {
+                listaIng.innerHTML = '<div class="empty-state">Nenhum ingrediente adicionado</div>';
+            } else {
+                ingredientes.forEach((ing, index) => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <span><strong>${ing.descricao}</strong> - ${ing.quantidade}</span>
+                        <button class="btn-remove" onclick="removerIngrediente(${index})">Remover</button>
+                    `;
+                    listaIng.appendChild(li);
+                });
+            }
+
+            // Atualizar lista de instruções
+            const listaInst = document.getElementById('listaInstrucoes');
+            listaInst.innerHTML = '';
+            
+            if (instrucoes.length === 0) {
+                listaInst.innerHTML = '<div class="empty-state">Nenhuma instrução adicionada</div>';
+            } else {
+                instrucoes.forEach((inst, index) => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <div style="flex: 1;">
+                            <span>${inst}</span>
+                            <button class="btn-remove" onclick="removerInstrucao(${index})" style="margin-left: 10px;">Remover</button>
+                        </div>
+                    `;
+                    listaInst.appendChild(li);
+                });
+            }
+        }
+
+        // Função para atualizar preview
+        function atualizarPreview() {
+            const nome = document.getElementById('nomeReceita').value.trim();
+            const preview = document.getElementById('previewContent');
+
+            if (!nome && ingredientes.length === 0 && instrucoes.length === 0) {
+                preview.innerHTML = `
+                    <div class="empty-state">
+                        <span class="emoji">✨</span>
+                        <p>Preencha os campos para ver a preview da receita aqui</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+
+            if (nome) {
+                html += `<h1>${nome}</h1>`;
+            }
+
+            if (ingredientes.length > 0) {
+                html += '<h2>Ingredientes</h2><ol>';
+                ingredientes.forEach((ing, index) => {
+                    html += `<li><strong>${ing.descricao}</strong> - ${ing.quantidade}</li>`;
+                });
+                html += '</ol>';
+            }
+
+            if (instrucoes.length > 0) {
+                html += '<h2>Instruções</h2><ol>';
+                instrucoes.forEach((inst, index) => {
+                    html += `<li>${inst}</li>`;
+                });
+                html += '</ol>';
+            }
+
+            preview.innerHTML = html || `
+                <div class="empty-state">
+                    <span class="emoji">✨</span>
+                    <p>Preencha os campos para ver a preview da receita aqui</p>
+                </div>
+            `;
+        }
+
+        // Função para guardar/salvar receita
+        function guardarReceita() {
+            const nome = document.getElementById('nomeReceita').value.trim();
+
+            if (!nome) {
+                alert('Por favor, digite o nome da receita!');
+                return;
+            }
+
+            if (ingredientes.length === 0) {
+                alert('Por favor, adicione pelo menos um ingrediente!');
+                return;
+            }
+
+            if (instrucoes.length === 0) {
+                alert('Por favor, adicione pelo menos uma instrução!');
+                return;
+            }
+
+            // Gerar conteúdo do arquivo
+            let conteudo = `${nome}\n\n`;
+
+            conteudo += 'Ingredientes:\n';
+            ingredientes.forEach((ing, index) => {
+                conteudo += `${index + 1}. ${ing.descricao} - ${ing.quantidade}\n`;
+            });
+
+            conteudo += '\nInstruções:\n';
+            instrucoes.forEach((inst, index) => {
+                conteudo += `Passo ${index + 1}: ${inst}\n`;
+            });
+
+            // Salvar como arquivo
+            const elemento = document.createElement('a');
+            const nomeArquivo = nome.replace(/\s+/g, '_') + '.txt';
+            elemento.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(conteudo));
+            elemento.setAttribute('download', nomeArquivo);
+            elemento.style.display = 'none';
+            document.body.appendChild(elemento);
+            elemento.click();
+            document.body.removeChild(elemento);
+
+            // Mostrar mensagem de sucesso
+            const successMsg = document.getElementById('successMessage');
+            successMsg.classList.add('show');
+            setTimeout(() => {
+                successMsg.classList.remove('show');
+            }, 3000);
+        }
+
+        // Função para exportar como TXT
+        function exportarTXT() {
+            const nome = document.getElementById('nomeReceita').value.trim();
+
+            if (!nome) {
+                alert('Por favor, digite o nome da receita!');
+                return;
+            }
+
+            if (ingredientes.length === 0 && instrucoes.length === 0) {
+                alert('Por favor, adicione ingredientes e instruções!');
+                return;
+            }
+
+            // Gerar conteúdo do arquivo
+            let conteudo = `${nome}\n\n`;
+
+            if (ingredientes.length > 0) {
+                conteudo += 'Ingredientes:\n';
+                ingredientes.forEach((ing, index) => {
+                    conteudo += `${index + 1}. ${ing.descricao} - ${ing.quantidade}\n`;
+                });
+            }
+
+            if (instrucoes.length > 0) {
+                conteudo += '\nInstruções:\n';
+                instrucoes.forEach((inst, index) => {
+                    conteudo += `Passo ${index + 1}: ${inst}\n`;
+                });
+            }
+
+            // Abrir em nova aba ou copiar para clipboard
+            const novaAba = window.open('', '_blank');
+            novaAba.document.write('<pre style="font-family: monospace; white-space: pre-wrap; word-wrap: break-word; padding: 20px;">' + 
+                                    conteudo.replace(/</g, '&lt;').replace(/>/g, '&gt;') + 
+                                    '</pre>');
+            novaAba.document.title = nome;
+        }
+
+        // Event listeners para Enter
+        document.getElementById('nomeReceita').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') atualizarPreview();
+        });
+
+        document.getElementById('quantidadeIngrediente').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') adicionarIngrediente();
+        });
+
+        document.getElementById('instrucao').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) adicionarInstrucao();
+        });
+
+        // Atualizar preview ao alterar nome
+        document.getElementById('nomeReceita').addEventListener('input', function() {
+            atualizarPreview();
+        });
+    </script>
+</body>
+</html>
